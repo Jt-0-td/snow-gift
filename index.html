@@ -1854,39 +1854,24 @@
         var AudioCtx = window.AudioContext || window.webkitAudioContext;
         var audioCtx = null;
         var masterGain = null;
-        var bgmGain = null;
         var muted = false;
         var isUnlocked = false;
-        var bgmWanted = false;
-        var bgmTimer = null;
-        var bgmBarIndex = 0;
 
         function initGraph() {
           if (!AudioCtx) return null;
           if (!audioCtx) {
             try {
               audioCtx = new AudioCtx();
-              // Foreground interactive SFX bus (crisp, crystalline bells)
-              var sfxFilter = audioCtx.createBiquadFilter();
-              sfxFilter.type = "lowpass";
-              sfxFilter.frequency.value = 5000;
-              sfxFilter.Q.value = 0.5;
+              var filter = audioCtx.createBiquadFilter();
+              filter.type = "lowpass";
+              filter.frequency.value = 5000;
+              filter.Q.value = 0.5;
 
               masterGain = audioCtx.createGain();
               masterGain.gain.value = 0.78;
-              masterGain.connect(sfxFilter);
-              sfxFilter.connect(audioCtx.destination);
 
-              // Background serene lullaby bus (warmer 2400 Hz lowpass so SFX always shines clearly above)
-              var bgmFilter = audioCtx.createBiquadFilter();
-              bgmFilter.type = "lowpass";
-              bgmFilter.frequency.value = 2400;
-              bgmFilter.Q.value = 0.45;
-
-              bgmGain = audioCtx.createGain();
-              bgmGain.gain.value = 0.0001;
-              bgmGain.connect(bgmFilter);
-              bgmFilter.connect(audioCtx.destination);
+              masterGain.connect(filter);
+              filter.connect(audioCtx.destination);
             } catch (err) {
               return null;
             }
@@ -2021,141 +2006,13 @@
         // 6-note winter music-box pentatonic scale for the 6 snowflakes
         var flakeScale = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
 
-        // 16-bar hushed 3/4 Christmas Eve music-box nocturne in C Major
-        // (1 beat = 0.78s, 1 bar = 2.34s; sparse & warm so interactive chimes harmonize naturally)
-        var BGM_BEAT = 0.78;
-        var BGM_BAR_MS = Math.round(BGM_BEAT * 3 * 1000);
-        var bgmBars = [
-          // Section A: Quiet snowfall outside the cabin
-          { pad: [196.00, 261.63], notes: [[0, 659.25], [1, 783.99], [2, 987.77]] },
-          { pad: [196.00, 246.94], notes: [[0, 880.00], [1.5, 783.99], [2, 587.33]] },
-          { pad: [220.00, 329.63], notes: [[0, 659.25], [1, 523.25], [2, 783.99]] },
-          { pad: [196.00, 246.94], notes: [[0, 587.33]] },
-          { pad: [174.61, 261.63], notes: [[0, 523.25], [1, 659.25], [2, 880.00]] },
-          { pad: [196.00, 261.63], notes: [[0, 783.99], [1.5, 659.25], [2, 523.25]] },
-          { pad: [174.61, 293.66], notes: [[0, 587.33], [1, 698.46], [2, 659.25]] },
-          { pad: [196.00, 293.66], notes: [[0, 587.33], [2, 392.00]] },
-          // Section B: Warm lantern light through frosted glass
-          { pad: [196.00, 261.63], notes: [[0, 783.99], [1, 1046.50], [2, 987.77]] },
-          { pad: [196.00, 246.94], notes: [[0, 880.00], [1, 783.99], [2, 587.33]] },
-          { pad: [220.00, 329.63], notes: [[0, 659.25], [1, 880.00], [2, 783.99]] },
-          { pad: [196.00, 246.94], notes: [[0, 659.25]] },
-          { pad: [174.61, 261.63], notes: [[0, 698.46], [1, 659.25], [2, 523.25]] },
-          { pad: [196.00, 261.63], notes: [[0, 659.25], [1, 783.99], [2, 523.25]] },
-          { pad: [174.61, 293.66], notes: [[0, 587.33], [1, 659.25], [2, 587.33]] },
-          { pad: [196.00, 261.63], notes: [[0, 523.25]] }
-        ];
-
-        function playBgmVoice(ac, t0, freq, duration, volume, attack, wave) {
-          if (!ac || !bgmGain) return;
-          var tEnd = t0 + duration;
-          var osc = ac.createOscillator();
-          var env = ac.createGain();
-          osc.type = wave || "sine";
-          osc.frequency.setValueAtTime(freq, t0);
-
-          env.gain.setValueAtTime(0.0001, t0);
-          env.gain.linearRampToValueAtTime(volume, t0 + attack);
-          env.gain.exponentialRampToValueAtTime(0.0001, tEnd);
-
-          osc.connect(env);
-          env.connect(bgmGain);
-          osc.start(t0);
-          osc.stop(tEnd + 0.05);
-          osc.onended = function () {
-            try { osc.disconnect(); env.disconnect(); } catch (e) {}
-          };
-        }
-
-        function stopBgmLoop(fadeSec) {
-          if (bgmTimer) {
-            clearTimeout(bgmTimer);
-            bgmTimer = null;
-          }
-          if (audioCtx && bgmGain) {
-            var now = audioCtx.currentTime;
-            try {
-              bgmGain.gain.cancelScheduledValues(now);
-              bgmGain.gain.setValueAtTime(Math.max(bgmGain.gain.value, 0.0001), now);
-              bgmGain.gain.exponentialRampToValueAtTime(0.0001, now + (fadeSec || 0.18));
-            } catch (e) {}
-          }
-        }
-
-        function scheduleBgmBar() {
-          if (muted || !bgmWanted || document.hidden) {
-            bgmTimer = null;
-            return;
-          }
-          var ac = audioCtx;
-          if (!ac || !bgmGain || ac.state !== "running") {
-            bgmTimer = null;
-            return;
-          }
-
-          var bar = bgmBars[bgmBarIndex % bgmBars.length];
-          bgmBarIndex = (bgmBarIndex + 1) % bgmBars.length;
-
-          var barStart = ac.currentTime + 0.04;
-          // Soft hearth pad chord
-          for (var p = 0; p < bar.pad.length; p++) {
-            playBgmVoice(ac, barStart, bar.pad[p], BGM_BEAT * 3.15, p === 0 ? 0.024 : 0.017, 0.45, "sine");
-          }
-          // Sparse winter music-box melody notes
-          for (var n = 0; n < bar.notes.length; n++) {
-            var beatOff = bar.notes[n][0];
-            var freq = bar.notes[n][1];
-            var nt = barStart + beatOff * BGM_BEAT;
-            playBgmVoice(ac, nt, freq, 1.65, 0.038, 0.018, "sine");
-            playBgmVoice(ac, nt, freq * 2.0, 0.42, 0.006, 0.012, "sine");
-          }
-
-          bgmTimer = setTimeout(scheduleBgmBar, BGM_BAR_MS);
-        }
-
-        function beginBgm(fadeSec) {
-          if (muted || document.hidden) return;
-          bgmWanted = true;
-          whenReady(function (ac) {
-            if (muted || !bgmWanted || document.hidden || !bgmGain) return;
-            var now = ac.currentTime;
-            try {
-              bgmGain.gain.cancelScheduledValues(now);
-              bgmGain.gain.setValueAtTime(Math.max(bgmGain.gain.value, 0.0001), now);
-              bgmGain.gain.linearRampToValueAtTime(0.76, now + (fadeSec || 2.2));
-            } catch (e) {}
-            if (!bgmTimer) {
-              scheduleBgmBar();
-            }
-          });
-        }
-
         return {
           prime: prime,
-          startBgm: function () {
-            bgmWanted = true;
-            beginBgm(2.4);
-          },
-          handleVisibility: function (isHidden) {
-            if (isHidden) {
-              stopBgmLoop(0.12);
-              if (audioCtx && audioCtx.state === "running" && typeof audioCtx.suspend === "function") {
-                audioCtx.suspend().catch(function () {});
-              }
-            } else if (!muted && bgmWanted) {
-              beginBgm(0.9);
-            }
-          },
           isMuted: function () {
             return muted;
           },
           setMuted: function (nextMuted) {
             muted = !!nextMuted;
-            if (muted) {
-              stopBgmLoop(0.18);
-            } else if (bgmWanted && !document.hidden) {
-              beginBgm(0.8);
-            }
           },
           playUnwrap: function () {
             whenReady(function (ac, lead) {
@@ -2310,9 +2167,9 @@
           soundToggleBtn.setAttribute("aria-pressed", String(!nextMuted));
           if (!nextMuted) {
             SoundFX.playSoftTap();
-            showToast("音效与背景音乐已开启", 1800);
+            showToast("页面音效已开启", 1800);
           } else {
-            showToast("音效与背景音乐已静音", 1800);
+            showToast("页面音效已静音", 1800);
           }
         });
       }
@@ -2749,7 +2606,6 @@
         }, { passive: true });
 
         document.addEventListener("visibilitychange", function () {
-          SoundFX.handleVisibility(document.hidden);
           if (document.hidden) {
             stopSnow();
           } else if (!prefersReducedMotion) {
@@ -2827,11 +2683,8 @@
           cy = event.clientY;
         }
 
-        // Play music-box unwrap arpeggio first (async-resume safe), then fade in serene BGM after its tail
+        // Play music-box unwrap arpeggio first (async-resume safe), then choreograph light burst & reveal
         SoundFX.playUnwrap();
-        setTimeout(function () {
-          SoundFX.startBgm();
-        }, 1180);
         emitStardust(cx, cy, width <= 480 ? 14 : 20, 1.45);
         repelNearbySnow(cx, cy, 1.35);
 
