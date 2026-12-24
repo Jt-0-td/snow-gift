@@ -197,7 +197,8 @@
         24px
         max(24px, env(safe-area-inset-bottom))
         24px;
-      transition: opacity 580ms var(--ease-silk), visibility 580ms var(--ease-silk);
+      will-change: opacity;
+      transition: opacity 480ms var(--ease-silk), visibility 480ms var(--ease-silk);
     }
 
     .unwrap-overlay.is-opened {
@@ -221,7 +222,8 @@
       cursor: pointer;
       touch-action: manipulation;
       -webkit-tap-highlight-color: transparent;
-      transition: transform 520ms var(--ease-silk), opacity 480ms var(--ease-silk);
+      will-change: transform, opacity;
+      transition: transform 460ms var(--ease-silk), opacity 420ms var(--ease-silk);
     }
 
     .unwrap-trigger:focus-visible {
@@ -230,7 +232,7 @@
     }
 
     .unwrap-overlay.is-opened .unwrap-trigger {
-      transform: scale(1.12);
+      transform: scale(1.08);
       opacity: 0;
     }
 
@@ -242,16 +244,14 @@
       display: grid;
       place-items: center;
       background:
-        radial-gradient(circle, rgba(246, 215, 153, 0.2) 0%, rgba(230, 180, 98, 0.07) 52%, rgba(16, 34, 65, 0.32) 100%);
-      border: 1px solid rgba(246, 215, 153, 0.34);
+        radial-gradient(circle, rgba(246, 215, 153, 0.22) 0%, rgba(230, 180, 98, 0.08) 48%, rgba(12, 26, 52, 0.78) 100%);
+      border: 1px solid rgba(246, 215, 153, 0.36);
       box-shadow:
-        0 0 38px rgba(246, 215, 153, 0.22),
-        0 0 82px rgba(214, 231, 255, 0.1),
-        inset 0 0 22px rgba(255, 244, 218, 0.14);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+        0 0 34px rgba(246, 215, 153, 0.22),
+        0 0 68px rgba(214, 231, 255, 0.1),
+        inset 0 0 22px rgba(255, 244, 218, 0.15);
       animation: orb-float 4.2s ease-in-out infinite;
-      transition: transform 280ms var(--ease-silk), box-shadow 280ms var(--ease-silk);
+      transition: transform 240ms var(--ease-silk);
     }
 
     .gift-orb::before {
@@ -319,20 +319,25 @@
       gap: 13px;
       margin: auto 0;
       opacity: 0;
-      transform: translateY(22px) scale(0.985);
+      transform: translateY(14px);
       pointer-events: none;
       visibility: hidden;
+      will-change: transform, opacity;
       transition:
-        opacity 820ms var(--ease-silk) 120ms,
-        transform 860ms var(--ease-silk) 120ms,
-        visibility 0s linear 120ms;
+        opacity 680ms var(--ease-silk) 140ms,
+        transform 720ms var(--ease-silk) 140ms,
+        visibility 0s linear 140ms;
     }
 
     body.is-revealed .page-shell {
       opacity: 1;
-      transform: translateY(0) scale(1);
+      transform: translateY(0);
       pointer-events: auto;
       visibility: visible;
+    }
+
+    body.is-settled .page-shell {
+      will-change: auto;
     }
 
     /* Frosted Night-Glass Card */
@@ -893,15 +898,27 @@
       transition: transform 240ms var(--ease-silk), opacity 240ms var(--ease-silk);
     }
 
-    /* Primary Button: Restrained Warm-Gold Breathing Glow */
+    /* Primary Button: GPU-Composited Warm-Gold Breathing Glow (Zero Repaint) */
     .btn-primary {
       color: var(--ink-night);
       background: linear-gradient(135deg, #f3ce86 0%, #e4b15d 54%, #d59b44 100%);
       border: 1px solid rgba(255, 240, 206, 0.46);
       box-shadow:
-        0 10px 24px rgba(230, 180, 98, 0.22),
+        0 8px 20px rgba(230, 180, 98, 0.2),
         0 2px 6px rgba(5, 11, 24, 0.34),
         inset 0 1px 0 rgba(255, 249, 234, 0.56);
+      isolation: isolate;
+    }
+
+    .btn-primary::after {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      border-radius: inherit;
+      pointer-events: none;
+      z-index: -1;
+      box-shadow: 0 10px 28px rgba(246, 215, 153, 0.36);
+      opacity: 0.35;
       animation: amber-breathe 4.4s ease-in-out infinite;
     }
 
@@ -1195,18 +1212,8 @@
     }
 
     @keyframes amber-breathe {
-      0%, 100% {
-        box-shadow:
-          0 9px 22px rgba(230, 180, 98, 0.19),
-          0 2px 6px rgba(5, 11, 24, 0.34),
-          inset 0 1px 0 rgba(255, 249, 234, 0.52);
-      }
-      50% {
-        box-shadow:
-          0 12px 30px rgba(246, 215, 153, 0.32),
-          0 2px 8px rgba(5, 11, 24, 0.34),
-          inset 0 1px 0 rgba(255, 251, 240, 0.7);
-      }
+      0%, 100% { opacity: 0.28; }
+      50% { opacity: 0.92; }
     }
 
     @keyframes tree-sway {
@@ -1242,7 +1249,19 @@
       76% { transform: rotate(-16deg); }
     }
 
-    /* Mobile Safe Top Clearance for Sound Toggle */
+    /* Mobile GPU Polish & Safe Top Clearance for Sound Toggle */
+    @media (max-width: 640px) {
+      .release-card {
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        box-shadow:
+          0 20px 44px rgba(2, 6, 16, 0.52),
+          0 4px 16px rgba(3, 8, 20, 0.28),
+          inset 0 1px 0 var(--card-inner-edge),
+          inset 0 0 28px rgba(235, 190, 114, 0.04);
+      }
+    }
+
     @media (max-width: 560px) {
       body {
         padding-top: max(58px, calc(env(safe-area-inset-top) + 46px));
@@ -1299,7 +1318,7 @@
       .moon-halo,
       .gift-orb,
       .gift-orb::before,
-      .btn-primary,
+      .btn-primary::after,
       .tree-svg.is-swaying,
       .tree-btn[data-stage="3"] .tree-star-rays,
       .tree-btn[data-stage="3"] .twinkle-a,
@@ -1828,49 +1847,103 @@
 
       /* ----------------------------------------------------------
        * 0. Pure Web Audio API Winter Music-Box Sound Engine
-       *    Zero external audio files; distinct soothing chimes per button
+       *    Zero external audio files; pre-warmed & async-resume safe
+       *    so first-tap unwrap chimes never clip or drop early notes
        * ---------------------------------------------------------- */
       var SoundFX = (function () {
         var AudioCtx = window.AudioContext || window.webkitAudioContext;
         var audioCtx = null;
         var masterGain = null;
         var muted = false;
+        var isUnlocked = false;
 
-        function ensureContext() {
-          if (muted || !AudioCtx) return null;
+        function initGraph() {
+          if (!AudioCtx) return null;
           if (!audioCtx) {
             try {
               audioCtx = new AudioCtx();
               var filter = audioCtx.createBiquadFilter();
               filter.type = "lowpass";
-              filter.frequency.value = 5200;
+              filter.frequency.value = 5000;
               filter.Q.value = 0.5;
 
-              var comp = audioCtx.createDynamicsCompressor();
-              comp.threshold.value = -16;
-              comp.knee.value = 18;
-              comp.ratio.value = 4;
-              comp.attack.value = 0.006;
-              comp.release.value = 0.16;
-
               masterGain = audioCtx.createGain();
-              masterGain.gain.value = 0.85;
+              masterGain.gain.value = 0.78;
 
               masterGain.connect(filter);
-              filter.connect(comp);
-              comp.connect(audioCtx.destination);
+              filter.connect(audioCtx.destination);
             } catch (err) {
               return null;
             }
           }
-          if (audioCtx.state === "suspended") {
-            audioCtx.resume().catch(function () {});
-          }
           return audioCtx;
         }
 
-        function playBell(freq, opts) {
-          var ac = ensureContext();
+        function unlockSilent(ac) {
+          if (isUnlocked || !ac) return;
+          try {
+            var buf = ac.createBuffer(1, 1, 22050);
+            var src = ac.createBufferSource();
+            src.buffer = buf;
+            src.connect(ac.destination);
+            src.start(0);
+            isUnlocked = true;
+          } catch (e) {}
+        }
+
+        // Pre-warm audio context on early pointerdown/touchstart so
+        // mobile hardware DSP is already awake before click fires
+        function prime() {
+          if (muted) return;
+          var ac = initGraph();
+          if (!ac) return;
+          unlockSilent(ac);
+          if (ac.state === "suspended" && typeof ac.resume === "function") {
+            ac.resume().catch(function () {});
+          }
+        }
+
+        // Wait for suspended mobile AudioContext to reach "running" before
+        // computing timestamps, preventing dropped or compressed first notes
+        function whenReady(fn) {
+          if (muted) return;
+          var ac = initGraph();
+          if (!ac || !masterGain) return;
+          unlockSilent(ac);
+
+          if (ac.state === "running") {
+            fn(ac, 0.018);
+            return;
+          }
+
+          var fired = false;
+          function run(lead) {
+            if (fired || muted) return;
+            fired = true;
+            fn(ac, lead);
+          }
+
+          try {
+            var p = ac.resume();
+            if (p && typeof p.then === "function") {
+              p.then(function () {
+                run(0.055);
+              }).catch(function () {
+                run(0.055);
+              });
+              // Fallback in case resume promise stalls on older webviews
+              setTimeout(function () {
+                run(0.055);
+              }, 160);
+            } else {
+              run(0.055);
+            }
+          } catch (e) {
+            run(0.055);
+          }
+        }
+
+        function playBellAt(ac, baseTime, freq, opts) {
           if (!ac || !masterGain) return;
 
           var cfg = opts || {};
@@ -1882,7 +1955,7 @@
           var overtoneRatio = cfg.overtoneRatio || 0;
           var overtoneVol = cfg.overtoneVol || 0;
 
-          var t0 = ac.currentTime + delay + 0.015;
+          var t0 = baseTime + delay;
           var tEnd = t0 + duration;
 
           var osc = ac.createOscillator();
@@ -1934,6 +2007,7 @@
         var flakeScale = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
 
         return {
+          prime: prime,
           isMuted: function () {
             return muted;
           },
@@ -1941,131 +2015,148 @@
             muted = !!nextMuted;
           },
           playUnwrap: function () {
-            // Warm rising Cmaj9 music-box chord cascade
-            playBell(261.63, { delay: 0, duration: 1.5, volume: 0.055, wave: "triangle", attack: 0.025 });
-            var notes = [523.25, 659.25, 783.99, 987.77, 1174.66, 1567.98];
-            for (var i = 0; i < notes.length; i++) {
-              playBell(notes[i], {
-                delay: i * 0.068,
-                duration: 1.15 - i * 0.06,
-                volume: 0.088 - i * 0.006,
-                wave: "sine",
-                overtoneRatio: 2.0,
-                overtoneVol: 0.018
-              });
-            }
-          },
-          playTree: function (stage, mode) {
-            if (stage === 1) {
-              playBell(392.0, { delay: 0, duration: 0.72, volume: 0.085, wave: "triangle", overtoneRatio: 2.0, overtoneVol: 0.016 });
-              playBell(587.33, { delay: 0.085, duration: 0.82, volume: 0.09, wave: "sine", overtoneRatio: 2.756, overtoneVol: 0.015 });
-            } else if (stage === 2) {
-              playBell(440.0, { delay: 0, duration: 0.65, volume: 0.08, wave: "triangle" });
-              playBell(659.25, { delay: 0.075, duration: 0.75, volume: 0.088, wave: "sine", overtoneRatio: 2.0, overtoneVol: 0.016 });
-              playBell(880.0, { delay: 0.15, duration: 0.9, volume: 0.085, wave: "sine", overtoneRatio: 2.756, overtoneVol: 0.018 });
-            } else if (stage === 3) {
-              // Tree-top star ignition sparkle
-              var starNotes = [523.25, 783.99, 1046.5, 1318.51, 1567.98];
-              for (var i = 0; i < starNotes.length; i++) {
-                playBell(starNotes[i], {
-                  delay: i * 0.056,
-                  duration: 1.15,
-                  volume: 0.086 - i * 0.008,
-                  wave: i === 0 ? "triangle" : "sine",
-                  overtoneRatio: 2.756,
+            whenReady(function (ac, lead) {
+              var baseTime = ac.currentTime + lead + 0.025;
+              // Warm rising Cmaj9 music-box chord cascade
+              playBellAt(ac, baseTime, 261.63, { delay: 0, duration: 1.5, volume: 0.055, wave: "triangle", attack: 0.025 });
+              var notes = [523.25, 659.25, 783.99, 987.77, 1174.66, 1567.98];
+              for (var i = 0; i < notes.length; i++) {
+                playBellAt(ac, baseTime, notes[i], {
+                  delay: i * 0.072,
+                  duration: 1.15 - i * 0.06,
+                  volume: 0.088 - i * 0.006,
+                  wave: "sine",
+                  overtoneRatio: 2.0,
                   overtoneVol: 0.018
                 });
               }
-            } else if (mode === "steady") {
-              // Warm mellow lantern chime
-              playBell(659.25, { delay: 0, duration: 0.7, volume: 0.078, wave: "triangle" });
-              playBell(523.25, { delay: 0.095, duration: 0.85, volume: 0.082, wave: "sine", overtoneRatio: 2.0, overtoneVol: 0.014 });
-            } else {
-              // Airy twinkling wind-chime
-              playBell(783.99, { delay: 0, duration: 0.62, volume: 0.072, wave: "sine", overtoneRatio: 2.756, overtoneVol: 0.016 });
-              playBell(1174.66, { delay: 0.075, duration: 0.72, volume: 0.068, wave: "sine", overtoneRatio: 2.0, overtoneVol: 0.014 });
-              playBell(1567.98, { delay: 0.15, duration: 0.82, volume: 0.052, wave: "sine" });
-            }
+            });
+          },
+          playTree: function (stage, mode) {
+            whenReady(function (ac, lead) {
+              var baseTime = ac.currentTime + lead;
+              if (stage === 1) {
+                playBellAt(ac, baseTime, 392.0, { delay: 0, duration: 0.72, volume: 0.085, wave: "triangle", overtoneRatio: 2.0, overtoneVol: 0.016 });
+                playBellAt(ac, baseTime, 587.33, { delay: 0.085, duration: 0.82, volume: 0.09, wave: "sine", overtoneRatio: 2.756, overtoneVol: 0.015 });
+              } else if (stage === 2) {
+                playBellAt(ac, baseTime, 440.0, { delay: 0, duration: 0.65, volume: 0.08, wave: "triangle" });
+                playBellAt(ac, baseTime, 659.25, { delay: 0.075, duration: 0.75, volume: 0.088, wave: "sine", overtoneRatio: 2.0, overtoneVol: 0.016 });
+                playBellAt(ac, baseTime, 880.0, { delay: 0.15, duration: 0.9, volume: 0.085, wave: "sine", overtoneRatio: 2.756, overtoneVol: 0.018 });
+              } else if (stage === 3) {
+                var starNotes = [523.25, 783.99, 1046.5, 1318.51, 1567.98];
+                for (var i = 0; i < starNotes.length; i++) {
+                  playBellAt(ac, baseTime, starNotes[i], {
+                    delay: i * 0.058,
+                    duration: 1.15,
+                    volume: 0.086 - i * 0.008,
+                    wave: i === 0 ? "triangle" : "sine",
+                    overtoneRatio: 2.756,
+                    overtoneVol: 0.018
+                  });
+                }
+              } else if (mode === "steady") {
+                playBellAt(ac, baseTime, 659.25, { delay: 0, duration: 0.7, volume: 0.078, wave: "triangle" });
+                playBellAt(ac, baseTime, 523.25, { delay: 0.095, duration: 0.85, volume: 0.082, wave: "sine", overtoneRatio: 2.0, overtoneVol: 0.014 });
+              } else {
+                playBellAt(ac, baseTime, 783.99, { delay: 0, duration: 0.62, volume: 0.072, wave: "sine", overtoneRatio: 2.756, overtoneVol: 0.016 });
+                playBellAt(ac, baseTime, 1174.66, { delay: 0.075, duration: 0.72, volume: 0.068, wave: "sine", overtoneRatio: 2.0, overtoneVol: 0.014 });
+                playBellAt(ac, baseTime, 1567.98, { delay: 0.15, duration: 0.82, volume: 0.052, wave: "sine" });
+              }
+            });
           },
           playSnowflake: function (index, isAllSix) {
-            var freq = flakeScale[index % flakeScale.length];
-            playBell(freq, {
-              delay: 0,
-              duration: 0.92,
-              volume: 0.095,
-              wave: "sine",
-              attack: 0.006,
-              overtoneRatio: 2.756,
-              overtoneVol: 0.022
+            whenReady(function (ac, lead) {
+              var baseTime = ac.currentTime + lead;
+              var freq = flakeScale[index % flakeScale.length];
+              playBellAt(ac, baseTime, freq, {
+                delay: 0,
+                duration: 0.92,
+                volume: 0.095,
+                wave: "sine",
+                attack: 0.006,
+                overtoneRatio: 2.756,
+                overtoneVol: 0.022
+              });
+              if (isAllSix) {
+                playBellAt(ac, baseTime, 1318.51, { delay: 0.11, duration: 1.1, volume: 0.065, wave: "sine", overtoneRatio: 2.0, overtoneVol: 0.012 });
+                playBellAt(ac, baseTime, 1567.98, { delay: 0.21, duration: 1.25, volume: 0.06, wave: "sine" });
+              }
             });
-            if (isAllSix) {
-              playBell(1318.51, { delay: 0.11, duration: 1.1, volume: 0.065, wave: "sine", overtoneRatio: 2.0, overtoneVol: 0.012 });
-              playBell(1567.98, { delay: 0.21, duration: 1.25, volume: 0.06, wave: "sine" });
-            }
           },
           playDownloadPrimary: function () {
-            // Warm amber marimba-bell confirmation (Android APK)
-            playBell(698.46, { delay: 0, duration: 0.55, volume: 0.095, wave: "triangle", attack: 0.007, overtoneRatio: 2.0, overtoneVol: 0.014 });
-            playBell(1046.5, { delay: 0.08, duration: 0.78, volume: 0.09, wave: "sine", attack: 0.007, overtoneRatio: 2.0, overtoneVol: 0.015 });
+            whenReady(function (ac, lead) {
+              var baseTime = ac.currentTime + lead;
+              playBellAt(ac, baseTime, 698.46, { delay: 0, duration: 0.55, volume: 0.095, wave: "triangle", attack: 0.007, overtoneRatio: 2.0, overtoneVol: 0.014 });
+              playBellAt(ac, baseTime, 1046.5, { delay: 0.08, duration: 0.78, volume: 0.09, wave: "sine", attack: 0.007, overtoneRatio: 2.0, overtoneVol: 0.015 });
+            });
           },
           playDownloadSecondary: function () {
-            // Crisp cool frosted-glass confirmation (PC ZIP)
-            playBell(783.99, { delay: 0, duration: 0.52, volume: 0.082, wave: "sine", attack: 0.006, overtoneRatio: 2.756, overtoneVol: 0.02 });
-            playBell(1174.66, { delay: 0.085, duration: 0.76, volume: 0.078, wave: "sine", attack: 0.006, overtoneRatio: 2.0, overtoneVol: 0.014 });
+            whenReady(function (ac, lead) {
+              var baseTime = ac.currentTime + lead;
+              playBellAt(ac, baseTime, 783.99, { delay: 0, duration: 0.52, volume: 0.082, wave: "sine", attack: 0.006, overtoneRatio: 2.756, overtoneVol: 0.02 });
+              playBellAt(ac, baseTime, 1174.66, { delay: 0.085, duration: 0.76, volume: 0.078, wave: "sine", attack: 0.006, overtoneRatio: 2.0, overtoneVol: 0.014 });
+            });
           },
           playSoftTap: function () {
-            playBell(880.0, { delay: 0, duration: 0.28, volume: 0.058, wave: "sine", attack: 0.005 });
+            whenReady(function (ac, lead) {
+              playBellAt(ac, ac.currentTime + lead, 880.0, { delay: 0, duration: 0.28, volume: 0.058, wave: "sine", attack: 0.005 });
+            });
           },
           playSnowman: function (tapCount) {
-            var ac = ensureContext();
-            if (!ac || !masterGain) return;
-
-            if (tapCount === 1) {
-              // Playful cute pitch-gliding hello "boop-boop!"
-              var t0 = ac.currentTime + 0.015;
-              var osc = ac.createOscillator();
-              var env = ac.createGain();
-              osc.type = "triangle";
-              osc.frequency.setValueAtTime(493.88, t0);
-              osc.frequency.exponentialRampToValueAtTime(783.99, t0 + 0.11);
-              env.gain.setValueAtTime(0.0001, t0);
-              env.gain.linearRampToValueAtTime(0.095, t0 + 0.014);
-              env.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.34);
-              osc.connect(env);
-              env.connect(masterGain);
-              osc.start(t0);
-              osc.stop(t0 + 0.38);
-              osc.onended = function () {
-                try { osc.disconnect(); env.disconnect(); } catch (e) {}
-              };
-              playBell(1046.5, { delay: 0.1, duration: 0.56, volume: 0.072, wave: "sine", overtoneRatio: 2.0, overtoneVol: 0.014 });
-            } else if (tapCount === 2) {
-              // Warm mini-lantern ignition triad (G5 -> B5 -> D6)
-              playBell(783.99, { delay: 0, duration: 0.65, volume: 0.082, wave: "triangle" });
-              playBell(987.77, { delay: 0.07, duration: 0.72, volume: 0.08, wave: "sine", overtoneRatio: 2.0, overtoneVol: 0.014 });
-              playBell(1174.66, { delay: 0.14, duration: 0.88, volume: 0.078, wave: "sine", overtoneRatio: 2.756, overtoneVol: 0.015 });
-            } else {
-              // Playful rotating kalimba/toy-bell snow hop motifs
-              var motifs = [
-                [659.25, 783.99, 1046.5],
-                [783.99, 659.25, 880.0],
-                [523.25, 659.25, 783.99, 1046.5]
-              ];
-              var seq = motifs[(tapCount - 3) % motifs.length];
-              for (var i = 0; i < seq.length; i++) {
-                playBell(seq[i], {
-                  delay: i * 0.062,
-                  duration: 0.52 + i * 0.08,
-                  volume: 0.078 - i * 0.006,
-                  wave: i === 0 ? "triangle" : "sine",
-                  overtoneRatio: 2.0,
-                  overtoneVol: 0.012
-                });
+            whenReady(function (ac, lead) {
+              var baseTime = ac.currentTime + lead;
+              if (tapCount === 1) {
+                var t0 = baseTime;
+                var osc = ac.createOscillator();
+                var env = ac.createGain();
+                osc.type = "triangle";
+                osc.frequency.setValueAtTime(493.88, t0);
+                osc.frequency.exponentialRampToValueAtTime(783.99, t0 + 0.11);
+                env.gain.setValueAtTime(0.0001, t0);
+                env.gain.linearRampToValueAtTime(0.095, t0 + 0.014);
+                env.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.34);
+                osc.connect(env);
+                env.connect(masterGain);
+                osc.start(t0);
+                osc.stop(t0 + 0.38);
+                osc.onended = function () {
+                  try { osc.disconnect(); env.disconnect(); } catch (e) {}
+                };
+                playBellAt(ac, baseTime, 1046.5, { delay: 0.1, duration: 0.56, volume: 0.072, wave: "sine", overtoneRatio: 2.0, overtoneVol: 0.014 });
+              } else if (tapCount === 2) {
+                playBellAt(ac, baseTime, 783.99, { delay: 0, duration: 0.65, volume: 0.082, wave: "triangle" });
+                playBellAt(ac, baseTime, 987.77, { delay: 0.07, duration: 0.72, volume: 0.08, wave: "sine", overtoneRatio: 2.0, overtoneVol: 0.014 });
+                playBellAt(ac, baseTime, 1174.66, { delay: 0.14, duration: 0.88, volume: 0.078, wave: "sine", overtoneRatio: 2.756, overtoneVol: 0.015 });
+              } else {
+                var motifs = [
+                  [659.25, 783.99, 1046.5],
+                  [783.99, 659.25, 880.0],
+                  [523.25, 659.25, 783.99, 1046.5]
+                ];
+                var seq = motifs[(tapCount - 3) % motifs.length];
+                for (var i = 0; i < seq.length; i++) {
+                  playBellAt(ac, baseTime, seq[i], {
+                    delay: i * 0.062,
+                    duration: 0.52 + i * 0.08,
+                    volume: 0.078 - i * 0.006,
+                    wave: i === 0 ? "triangle" : "sine",
+                    overtoneRatio: 2.0,
+                    overtoneVol: 0.012
+                  });
+                }
               }
-            }
+            });
           }
         };
       })();
+
+      // Pre-warm AudioContext on earliest finger touch so first unwrap chime is 100% intact
+      window.addEventListener("pointerdown", function () {
+        SoundFX.prime();
+      }, { passive: true, once: true });
+      window.addEventListener("touchstart", function () {
+        SoundFX.prime();
+      }, { passive: true, once: true });
 
       var soundToggleBtn = document.getElementById("sound-toggle");
       if (soundToggleBtn) {
@@ -2366,7 +2457,8 @@
         if (!canvas || !ctx) return;
         width = window.innerWidth;
         height = window.innerHeight;
-        dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        // Soft bokeh snow looks identical at DPR 1 on phones while cutting GPU fill cost by 56%
+        dpr = width <= 480 ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
 
         canvas.width = Math.floor(width * dpr);
         canvas.height = Math.floor(height * dpr);
@@ -2540,8 +2632,12 @@
         var lastMoveY = -999;
 
         window.addEventListener("pointerdown", function (e) {
-          emitStardust(e.clientX, e.clientY, 6, 1.0);
-          repelNearbySnow(e.clientX, e.clientY, 1.15);
+          // Avoid double-bursting stardust when tapping the opening gift button
+          if (!hasUnwrapped && unwrapOverlay && unwrapOverlay.contains(e.target)) {
+            return;
+          }
+          emitStardust(e.clientX, e.clientY, 5, 1.0);
+          repelNearbySnow(e.clientX, e.clientY, 1.1);
           lastMoveX = e.clientX;
           lastMoveY = e.clientY;
           lastMoveAt = performance.now();
@@ -2587,29 +2683,37 @@
           cy = event.clientY;
         }
 
-        // Gentle warm-gold particle burst & music-box arpeggio on unwrap
+        // Play music-box unwrap arpeggio first (async-resume safe), then choreograph light burst & reveal
         SoundFX.playUnwrap();
-        emitStardust(cx, cy, 24, 1.65);
-        repelNearbySnow(cx, cy, 1.5);
+        emitStardust(cx, cy, width <= 480 ? 14 : 20, 1.45);
+        repelNearbySnow(cx, cy, 1.35);
 
         if (unwrapOverlay) {
           unwrapOverlay.classList.add("is-opened");
           unwrapOverlay.setAttribute("aria-hidden", "true");
         }
-        document.body.classList.add("is-revealed");
+        window.requestAnimationFrame(function () {
+          document.body.classList.add("is-revealed");
+        });
 
-        // Remove overlay from layout/tab order after fade completes
+        // Remove overlay & release compositor will-change hints after transitions finish
         setTimeout(function () {
           if (unwrapOverlay) {
             unwrapOverlay.style.display = "none";
           }
-        }, 620);
+        }, 540);
+        setTimeout(function () {
+          document.body.classList.add("is-settled");
+        }, 980);
       }
 
       if (unwrapTrigger) {
+        unwrapTrigger.addEventListener("pointerdown", function () {
+          SoundFX.prime();
+        }, { passive: true });
         unwrapTrigger.addEventListener("click", unwrapGift);
       } else {
-        document.body.classList.add("is-revealed");
+        document.body.classList.add("is-revealed", "is-settled");
       }
 
       /* ----------------------------------------------------------
