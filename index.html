@@ -339,7 +339,7 @@
     .release-card {
       position: relative;
       width: 100%;
-      padding: clamp(20px, 3.2vh, 26px) clamp(22px, 5.5vw, 38px) clamp(18px, 2.8vh, 24px);
+      padding: clamp(18px, 2.6vh, 22px) clamp(20px, 5vw, 36px) clamp(16px, 2.4vh, 20px);
       border-radius: var(--radius-card);
       background: linear-gradient(170deg, var(--card-surface-top) 0%, var(--card-surface-bottom) 100%);
       border: 1px solid var(--card-border);
@@ -464,8 +464,8 @@
 
     .tree-svg {
       position: relative;
-      width: clamp(118px, 32vw, 138px);
-      height: clamp(106px, 28.5vw, 124px);
+      width: clamp(110px, 29vw, 128px);
+      height: clamp(98px, 26vw, 114px);
       overflow: visible;
       transform-origin: 50% 88%;
       transition: transform 300ms var(--ease-silk);
@@ -745,15 +745,16 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 10px;
+      gap: 8px;
       width: 100%;
-      min-height: 49px;
-      padding: 12px 18px;
+      min-height: 48px;
+      padding: 11px 14px;
       border-radius: var(--radius-btn);
       text-decoration: none;
-      font-size: 0.96rem;
+      font-size: clamp(0.84rem, 3.6vw, 0.94rem);
       font-weight: 600;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
       cursor: pointer;
       touch-action: manipulation;
       user-select: none;
@@ -840,11 +841,11 @@
     .btn-code {
       display: inline-flex;
       align-items: center;
-      padding: 2px 7px;
+      padding: 2px 6px;
       border-radius: 999px;
-      font-size: 0.72rem;
+      font-size: 0.69rem;
       font-weight: 600;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.03em;
       white-space: nowrap;
       flex-shrink: 0;
     }
@@ -863,13 +864,13 @@
 
     /* Subtle GitHub Backup Direct Links */
     .backup-links {
-      margin-top: 10px;
+      margin-top: 6px;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-wrap: wrap;
       gap: 6px;
-      font-size: 0.73rem;
+      font-size: 0.72rem;
       color: var(--snow-subtle);
       letter-spacing: 0.02em;
     }
@@ -893,7 +894,7 @@
      * Minimal Tips Card
      * ============================================================ */
     .tips-card {
-      margin-top: 12px;
+      margin-top: 10px;
       padding: 13px 15px 12px;
       border-radius: var(--radius-tips);
       background: var(--tips-surface);
@@ -970,7 +971,72 @@
       text-shadow: 0 1px 8px rgba(3, 8, 20, 0.72);
     }
 
-    /* Top Toast Notification (Only for placeholder "#" links) */
+    /* Top-Left Minimal Sound Toggle Button */
+    .sound-toggle {
+      position: fixed;
+      top: max(14px, env(safe-area-inset-top));
+      left: max(14px, env(safe-area-inset-left));
+      z-index: 9;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid rgba(226, 238, 255, 0.18);
+      background: rgba(11, 22, 44, 0.56);
+      color: var(--gold-bright);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 6px 18px rgba(2, 6, 16, 0.34);
+      transition:
+        transform 220ms var(--ease-silk),
+        background-color 220ms var(--ease-silk),
+        border-color 220ms var(--ease-silk),
+        color 220ms var(--ease-silk);
+    }
+
+    .sound-toggle:hover {
+      background: rgba(18, 34, 62, 0.78);
+      border-color: rgba(246, 215, 153, 0.44);
+      transform: scale(1.05);
+    }
+
+    .sound-toggle:active {
+      transform: scale(0.94);
+    }
+
+    .sound-toggle:focus-visible {
+      outline: 2px solid var(--gold-bright);
+      outline-offset: 2px;
+    }
+
+    .sound-toggle svg {
+      width: 18px;
+      height: 18px;
+      display: block;
+    }
+
+    .sound-toggle .icon-sound-off {
+      display: none;
+    }
+
+    .sound-toggle.is-muted {
+      color: var(--snow-muted);
+      border-color: rgba(214, 229, 250, 0.12);
+    }
+
+    .sound-toggle.is-muted .icon-sound-on {
+      display: none;
+    }
+
+    .sound-toggle.is-muted .icon-sound-off {
+      display: block;
+    }
+
+    /* Top Toast Notification */
     .toast {
       position: fixed;
       left: 50%;
@@ -1049,13 +1115,30 @@
       50% { opacity: 0.48; transform: scale(1.12); }
     }
 
+    /* Mobile Safe Top Clearance for Sound Toggle */
+    @media (max-width: 560px) {
+      body {
+        padding-top: max(58px, calc(env(safe-area-inset-top) + 46px));
+      }
+
+      .sound-toggle {
+        width: 34px;
+        height: 34px;
+      }
+
+      .sound-toggle svg {
+        width: 16px;
+        height: 16px;
+      }
+    }
+
     /* Small Phone Refinement */
     @media (max-width: 380px) {
       body {
         padding:
-          max(18px, env(safe-area-inset-top))
+          max(56px, calc(env(safe-area-inset-top) + 44px))
           14px
-          max(20px, env(safe-area-inset-bottom))
+          max(18px, env(safe-area-inset-bottom))
           14px;
       }
 
@@ -1074,12 +1157,13 @@
       }
 
       .btn {
-        font-size: 0.93rem;
-        padding: 13px 15px;
+        font-size: 0.82rem;
+        gap: 6px;
+        padding: 11px 10px;
       }
 
       .tips-card {
-        padding: 14px 13px 13px;
+        padding: 12px 13px 11px;
       }
     }
 
@@ -1113,6 +1197,7 @@
       .flake-blessing,
       .btn,
       .btn-arrow,
+      .sound-toggle,
       .toast {
         transition: none !important;
       }
@@ -1122,6 +1207,27 @@
 <body>
   <!-- Subtle Starlight Layer -->
   <div class="star-field" aria-hidden="true"></div>
+
+  <!-- Minimal Sound Effects Toggle -->
+  <button
+    type="button"
+    class="sound-toggle"
+    id="sound-toggle"
+    aria-label="切换页面音效"
+    aria-pressed="true"
+    title="点击关闭或开启音效"
+  >
+    <svg class="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+      <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+      <path d="M18.8 5.8a9 9 0 0 1 0 12.4" />
+    </svg>
+    <svg class="icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+      <line x1="22" y1="9" x2="16" y2="15" />
+      <line x1="16" y1="9" x2="22" y2="15" />
+    </svg>
+  </button>
 
   <!-- Soft Luminous Full Moon Glow -->
   <div class="moon-backdrop" aria-hidden="true">
@@ -1494,6 +1600,215 @@
       "use strict";
 
       /* ----------------------------------------------------------
+       * 0. Pure Web Audio API Winter Music-Box Sound Engine
+       *    Zero external audio files; distinct soothing chimes per button
+       * ---------------------------------------------------------- */
+      var SoundFX = (function () {
+        var AudioCtx = window.AudioContext || window.webkitAudioContext;
+        var audioCtx = null;
+        var masterGain = null;
+        var muted = false;
+
+        function ensureContext() {
+          if (muted || !AudioCtx) return null;
+          if (!audioCtx) {
+            try {
+              audioCtx = new AudioCtx();
+              var filter = audioCtx.createBiquadFilter();
+              filter.type = "lowpass";
+              filter.frequency.value = 5200;
+              filter.Q.value = 0.5;
+
+              var comp = audioCtx.createDynamicsCompressor();
+              comp.threshold.value = -16;
+              comp.knee.value = 18;
+              comp.ratio.value = 4;
+              comp.attack.value = 0.006;
+              comp.release.value = 0.16;
+
+              masterGain = audioCtx.createGain();
+              masterGain.gain.value = 0.85;
+
+              masterGain.connect(filter);
+              filter.connect(comp);
+              comp.connect(audioCtx.destination);
+            } catch (err) {
+              return null;
+            }
+          }
+          if (audioCtx.state === "suspended") {
+            audioCtx.resume().catch(function () {});
+          }
+          return audioCtx;
+        }
+
+        function playBell(freq, opts) {
+          var ac = ensureContext();
+          if (!ac || !masterGain) return;
+
+          var cfg = opts || {};
+          var delay = cfg.delay || 0;
+          var duration = cfg.duration || 0.75;
+          var volume = cfg.volume || 0.1;
+          var wave = cfg.wave || "sine";
+          var attack = cfg.attack || 0.008;
+          var overtoneRatio = cfg.overtoneRatio || 0;
+          var overtoneVol = cfg.overtoneVol || 0;
+
+          var t0 = ac.currentTime + delay + 0.015;
+          var tEnd = t0 + duration;
+
+          var osc = ac.createOscillator();
+          var env = ac.createGain();
+          osc.type = wave;
+          osc.frequency.setValueAtTime(freq, t0);
+
+          env.gain.setValueAtTime(0.0001, t0);
+          env.gain.linearRampToValueAtTime(volume, t0 + attack);
+          env.gain.exponentialRampToValueAtTime(0.0001, tEnd);
+
+          osc.connect(env);
+          env.connect(masterGain);
+
+          osc.start(t0);
+          osc.stop(tEnd + 0.04);
+          osc.onended = function () {
+            try {
+              osc.disconnect();
+              env.disconnect();
+            } catch (e) {}
+          };
+
+          if (overtoneRatio > 0 && overtoneVol > 0) {
+            var ov = ac.createOscillator();
+            var ovEnv = ac.createGain();
+            var ovEnd = t0 + Math.min(duration * 0.48, 0.34);
+            ov.type = "sine";
+            ov.frequency.setValueAtTime(freq * overtoneRatio, t0);
+
+            ovEnv.gain.setValueAtTime(0.0001, t0);
+            ovEnv.gain.linearRampToValueAtTime(overtoneVol, t0 + attack * 0.8);
+            ovEnv.gain.exponentialRampToValueAtTime(0.0001, ovEnd);
+
+            ov.connect(ovEnv);
+            ovEnv.connect(masterGain);
+            ov.start(t0);
+            ov.stop(ovEnd + 0.03);
+            ov.onended = function () {
+              try {
+                ov.disconnect();
+                ovEnv.disconnect();
+              } catch (e) {}
+            };
+          }
+        }
+
+        // 6-note winter music-box pentatonic scale for the 6 snowflakes
+        var flakeScale = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
+
+        return {
+          isMuted: function () {
+            return muted;
+          },
+          setMuted: function (nextMuted) {
+            muted = !!nextMuted;
+          },
+          playUnwrap: function () {
+            // Warm rising Cmaj9 music-box chord cascade
+            playBell(261.63, { delay: 0, duration: 1.5, volume: 0.055, wave: "triangle", attack: 0.025 });
+            var notes = [523.25, 659.25, 783.99, 987.77, 1174.66, 1567.98];
+            for (var i = 0; i < notes.length; i++) {
+              playBell(notes[i], {
+                delay: i * 0.068,
+                duration: 1.15 - i * 0.06,
+                volume: 0.088 - i * 0.006,
+                wave: "sine",
+                overtoneRatio: 2.0,
+                overtoneVol: 0.018
+              });
+            }
+          },
+          playTree: function (stage, mode) {
+            if (stage === 1) {
+              playBell(392.0, { delay: 0, duration: 0.72, volume: 0.085, wave: "triangle", overtoneRatio: 2.0, overtoneVol: 0.016 });
+              playBell(587.33, { delay: 0.085, duration: 0.82, volume: 0.09, wave: "sine", overtoneRatio: 2.756, overtoneVol: 0.015 });
+            } else if (stage === 2) {
+              playBell(440.0, { delay: 0, duration: 0.65, volume: 0.08, wave: "triangle" });
+              playBell(659.25, { delay: 0.075, duration: 0.75, volume: 0.088, wave: "sine", overtoneRatio: 2.0, overtoneVol: 0.016 });
+              playBell(880.0, { delay: 0.15, duration: 0.9, volume: 0.085, wave: "sine", overtoneRatio: 2.756, overtoneVol: 0.018 });
+            } else if (stage === 3) {
+              // Tree-top star ignition sparkle
+              var starNotes = [523.25, 783.99, 1046.5, 1318.51, 1567.98];
+              for (var i = 0; i < starNotes.length; i++) {
+                playBell(starNotes[i], {
+                  delay: i * 0.056,
+                  duration: 1.15,
+                  volume: 0.086 - i * 0.008,
+                  wave: i === 0 ? "triangle" : "sine",
+                  overtoneRatio: 2.756,
+                  overtoneVol: 0.018
+                });
+              }
+            } else if (mode === "steady") {
+              // Warm mellow lantern chime
+              playBell(659.25, { delay: 0, duration: 0.7, volume: 0.078, wave: "triangle" });
+              playBell(523.25, { delay: 0.095, duration: 0.85, volume: 0.082, wave: "sine", overtoneRatio: 2.0, overtoneVol: 0.014 });
+            } else {
+              // Airy twinkling wind-chime
+              playBell(783.99, { delay: 0, duration: 0.62, volume: 0.072, wave: "sine", overtoneRatio: 2.756, overtoneVol: 0.016 });
+              playBell(1174.66, { delay: 0.075, duration: 0.72, volume: 0.068, wave: "sine", overtoneRatio: 2.0, overtoneVol: 0.014 });
+              playBell(1567.98, { delay: 0.15, duration: 0.82, volume: 0.052, wave: "sine" });
+            }
+          },
+          playSnowflake: function (index, isAllSix) {
+            var freq = flakeScale[index % flakeScale.length];
+            playBell(freq, {
+              delay: 0,
+              duration: 0.92,
+              volume: 0.095,
+              wave: "sine",
+              attack: 0.006,
+              overtoneRatio: 2.756,
+              overtoneVol: 0.022
+            });
+            if (isAllSix) {
+              playBell(1318.51, { delay: 0.11, duration: 1.1, volume: 0.065, wave: "sine", overtoneRatio: 2.0, overtoneVol: 0.012 });
+              playBell(1567.98, { delay: 0.21, duration: 1.25, volume: 0.06, wave: "sine" });
+            }
+          },
+          playDownloadPrimary: function () {
+            // Warm amber marimba-bell confirmation (Android APK)
+            playBell(698.46, { delay: 0, duration: 0.55, volume: 0.095, wave: "triangle", attack: 0.007, overtoneRatio: 2.0, overtoneVol: 0.014 });
+            playBell(1046.5, { delay: 0.08, duration: 0.78, volume: 0.09, wave: "sine", attack: 0.007, overtoneRatio: 2.0, overtoneVol: 0.015 });
+          },
+          playDownloadSecondary: function () {
+            // Crisp cool frosted-glass confirmation (PC ZIP)
+            playBell(783.99, { delay: 0, duration: 0.52, volume: 0.082, wave: "sine", attack: 0.006, overtoneRatio: 2.756, overtoneVol: 0.02 });
+            playBell(1174.66, { delay: 0.085, duration: 0.76, volume: 0.078, wave: "sine", attack: 0.006, overtoneRatio: 2.0, overtoneVol: 0.014 });
+          },
+          playSoftTap: function () {
+            playBell(880.0, { delay: 0, duration: 0.28, volume: 0.058, wave: "sine", attack: 0.005 });
+          }
+        };
+      })();
+
+      var soundToggleBtn = document.getElementById("sound-toggle");
+      if (soundToggleBtn) {
+        soundToggleBtn.addEventListener("click", function () {
+          var nextMuted = !SoundFX.isMuted();
+          SoundFX.setMuted(nextMuted);
+          soundToggleBtn.classList.toggle("is-muted", nextMuted);
+          soundToggleBtn.setAttribute("aria-pressed", String(!nextMuted));
+          if (!nextMuted) {
+            SoundFX.playSoftTap();
+            showToast("页面音效已开启", 1800);
+          } else {
+            showToast("页面音效已静音", 1800);
+          }
+        });
+      }
+
+      /* ----------------------------------------------------------
        * 1. Highlight WeChat tip inside WeChat built-in browser
        * ---------------------------------------------------------- */
       if (/MicroMessenger/i.test(navigator.userAgent)) {
@@ -1570,6 +1885,12 @@
           lastClickAt = now;
 
           var code = (link.getAttribute("data-extract-code") || "").trim();
+          if (link.classList.contains("btn-primary")) {
+            SoundFX.playDownloadPrimary();
+          } else {
+            SoundFX.playDownloadSecondary();
+          }
+
           if (code) {
             copyTextSilently(code);
             showToast("已自动复制提取码 " + code + "，正在打开高速下载页…", 3800);
@@ -1586,6 +1907,7 @@
       var backupLinks = document.querySelectorAll("a[data-backup-label]");
       backupLinks.forEach(function (link) {
         link.addEventListener("click", function () {
+          SoundFX.playSoftTap();
           var label = link.getAttribute("data-backup-label") || "安装包";
           showToast("正在通过 GitHub 备用直链拉起" + label + "下载，如较慢可优先用上方高速线路", 4200);
           if (typeof pauseCanvasHandler === "function") {
@@ -1990,7 +2312,8 @@
           cy = event.clientY;
         }
 
-        // Gentle warm-gold particle burst on unwrap
+        // Gentle warm-gold particle burst & music-box arpeggio on unwrap
+        SoundFX.playUnwrap();
         emitStardust(cx, cy, 24, 1.65);
         repelNearbySnow(cx, cy, 1.5);
 
@@ -2054,6 +2377,7 @@
           var isNowAllLit = litSet.size === flakeButtons.length;
 
           var rect = btn.getBoundingClientRect();
+          SoundFX.playSnowflake(index, isNowAllLit && !wasAllLit);
           emitStardust(rect.left + rect.width * 0.5, rect.top + rect.height * 0.5, isNowAllLit && !wasAllLit ? 14 : 6, 0.95);
 
           var message = btn.getAttribute("data-blessing") || "平安夜快乐";
@@ -2119,6 +2443,7 @@
           if (treeStage < 3) {
             treeStage += 1;
             treeBtn.setAttribute("data-stage", String(treeStage));
+            SoundFX.playTree(treeStage, "twinkle");
 
             if (treeStage === 1) {
               emitStardust(centerX, rect.top + rect.height * 0.72, 9, 0.95);
@@ -2137,6 +2462,7 @@
             var currentMode = treeBtn.getAttribute("data-twinkle") || "twinkle";
             var nextMode = currentMode === "twinkle" ? "steady" : "twinkle";
             treeBtn.setAttribute("data-twinkle", nextMode);
+            SoundFX.playTree(4, nextMode);
 
             emitStardust(centerX, starY, 10, 1.1);
             emitSnowShake(centerX, bodyY, 9);
