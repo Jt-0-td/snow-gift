@@ -406,6 +406,13 @@
       margin-bottom: 10px;
     }
 
+    .diorama-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: clamp(4px, 2.2vw, 14px);
+    }
+
     .tree-btn {
       position: relative;
       appearance: none;
@@ -561,6 +568,111 @@
     .tree-btn[data-twinkle="steady"] .twinkle-a,
     .tree-btn[data-twinkle="steady"] .twinkle-b {
       animation: none;
+    }
+
+    /* Interactive Little Winter Snowman */
+    .snowman-btn {
+      position: relative;
+      appearance: none;
+      background: transparent;
+      border: 0;
+      padding: 2px 6px 0;
+      border-radius: 18px;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      color: inherit;
+      font-family: inherit;
+      transition: transform 240ms var(--ease-silk);
+    }
+
+    .snowman-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .snowman-btn:active .snowman-svg {
+      transform: scale(0.94, 0.9);
+    }
+
+    .snowman-btn:focus-visible {
+      outline: 2px solid var(--gold-bright);
+      outline-offset: 4px;
+    }
+
+    .snowman-aura {
+      position: absolute;
+      top: 56%;
+      left: 50%;
+      width: 84px;
+      height: 80px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(246, 215, 153, 0.28) 0%, rgba(214, 231, 255, 0.08) 52%, transparent 74%);
+      opacity: 0.16;
+      pointer-events: none;
+      transition: opacity 480ms var(--ease-silk), transform 480ms var(--ease-silk);
+    }
+
+    .snowman-btn[data-lantern="on"] .snowman-aura {
+      opacity: 0.92;
+      transform: translate(-50%, -50%) scale(1.16);
+    }
+
+    .snowman-svg {
+      position: relative;
+      width: clamp(66px, 18vw, 78px);
+      height: clamp(74px, 20vw, 86px);
+      overflow: visible;
+      transform-origin: 50% 92%;
+      transition: transform 260ms var(--ease-silk);
+      z-index: 1;
+    }
+
+    .snowman-svg.is-hopping {
+      animation: snowman-hop 620ms var(--ease-silk);
+    }
+
+    .snowman-arm-r {
+      transform-origin: 65px 69px;
+      transition: transform 320ms var(--ease-silk);
+    }
+
+    .snowman-svg.is-hopping .snowman-arm-r {
+      animation: snowman-wave 620ms ease-in-out;
+    }
+
+    .snowman-eyes-happy,
+    .snowman-blush {
+      opacity: 0;
+      transition: opacity 280ms ease;
+    }
+
+    .snowman-eyes-idle {
+      opacity: 1;
+      transition: opacity 280ms ease;
+    }
+
+    .snowman-btn[data-mood="happy"] .snowman-eyes-happy,
+    .snowman-btn[data-mood="happy"] .snowman-blush {
+      opacity: 1;
+    }
+
+    .snowman-btn[data-mood="happy"] .snowman-eyes-idle {
+      opacity: 0;
+    }
+
+    .snowman-lantern-glow {
+      opacity: 0.15;
+      transition: opacity 440ms var(--ease-silk), filter 440ms var(--ease-silk);
+    }
+
+    .snowman-btn[data-lantern="on"] .snowman-lantern-glow {
+      opacity: 1;
+      filter: drop-shadow(0 0 7px rgba(255, 232, 168, 0.95));
+      animation: bulb-twinkle 2.6s ease-in-out infinite;
     }
 
     .tree-hint {
@@ -1115,6 +1227,21 @@
       50% { opacity: 0.48; transform: scale(1.12); }
     }
 
+    @keyframes snowman-hop {
+      0% { transform: translateY(0) scale(1, 1) rotate(0deg); }
+      18% { transform: translateY(2px) scale(1.07, 0.92) rotate(-2deg); }
+      44% { transform: translateY(-9px) scale(0.96, 1.06) rotate(3deg); }
+      72% { transform: translateY(1px) scale(1.03, 0.97) rotate(-1.5deg); }
+      100% { transform: translateY(0) scale(1, 1) rotate(0deg); }
+    }
+
+    @keyframes snowman-wave {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-22deg); }
+      52% { transform: rotate(10deg); }
+      76% { transform: rotate(-16deg); }
+    }
+
     /* Mobile Safe Top Clearance for Sound Toggle */
     @media (max-width: 560px) {
       body {
@@ -1176,7 +1303,10 @@
       .tree-svg.is-swaying,
       .tree-btn[data-stage="3"] .tree-star-rays,
       .tree-btn[data-stage="3"] .twinkle-a,
-      .tree-btn[data-stage="3"] .twinkle-b {
+      .tree-btn[data-stage="3"] .twinkle-b,
+      .snowman-svg.is-hopping,
+      .snowman-svg.is-hopping .snowman-arm-r,
+      .snowman-btn[data-lantern="on"] .snowman-lantern-glow {
         animation: none !important;
       }
 
@@ -1192,6 +1322,11 @@
       .tree-star-rays,
       .tree-gift-glow,
       .tree-hint,
+      .snowman-btn,
+      .snowman-aura,
+      .snowman-svg,
+      .snowman-arm-r,
+      .snowman-lantern-glow,
       .flake-btn,
       .flake-btn svg,
       .flake-blessing,
@@ -1328,16 +1463,17 @@
       <span class="corner corner-br" aria-hidden="true"></span>
 
       <header class="hero">
-        <!-- Interactive Midnight Christmas Tree with Unopened Gift Underneath -->
+        <!-- Interactive Midnight Christmas Tree & Little Snowman Diorama -->
         <div class="tree-stage">
-          <button
-            type="button"
-            class="tree-btn"
-            id="xmas-tree"
-            data-stage="0"
-            data-twinkle="twinkle"
-            aria-label="可交互圣诞树：点击逐层点亮冬夜星光"
-          >
+          <div class="diorama-row">
+            <button
+              type="button"
+              class="tree-btn"
+              id="xmas-tree"
+              data-stage="0"
+              data-twinkle="twinkle"
+              aria-label="可交互圣诞树：点击逐层点亮冬夜星光"
+            >
             <span class="tree-aura" aria-hidden="true"></span>
             <svg class="tree-svg" id="xmas-tree-svg" viewBox="0 0 180 160" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
               <defs>
@@ -1450,7 +1586,98 @@
               </g>
             </svg>
           </button>
-          <p class="tree-hint" id="tree-hint" role="status" aria-live="polite">轻点圣诞树，点亮冬夜灯火</p>
+
+            <!-- Interactive Little Winter Snowman -->
+            <button
+              type="button"
+              class="snowman-btn"
+              id="xmas-snowman"
+              data-mood="idle"
+              data-lantern="off"
+              aria-label="可交互小雪人：点击挥手、点亮小灯笼并播放冬夜音效"
+            >
+              <span class="snowman-aura" aria-hidden="true"></span>
+              <svg class="snowman-svg" id="xmas-snowman-svg" viewBox="0 0 100 112" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <defs>
+                  <radialGradient id="snowBodyGrad" cx="38%" cy="32%" r="68%">
+                    <stop offset="0%" stop-color="#f7faff" />
+                    <stop offset="68%" stop-color="#dce8f8" />
+                    <stop offset="100%" stop-color="#b5cae6" />
+                  </radialGradient>
+                  <radialGradient id="snowmanSnowBase" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#d8e7fa" stop-opacity="0.24" />
+                    <stop offset="100%" stop-color="#b4cbe8" stop-opacity="0" />
+                  </radialGradient>
+                </defs>
+
+                <!-- Snow Ground Shadow -->
+                <ellipse cx="48" cy="102" rx="31" ry="6" fill="url(#snowmanSnowBase)" />
+
+                <!-- Left Twig Arm -->
+                <g stroke="#7a5b46" stroke-width="2.1" stroke-linecap="round">
+                  <line x1="28" y1="68" x2="12" y2="57" />
+                  <line x1="17" y1="60" x2="15" y2="52" />
+                </g>
+
+                <!-- Right Waving Twig Arm + Hanging Mini Lantern -->
+                <g class="snowman-arm-r">
+                  <g stroke="#7a5b46" stroke-width="2.1" stroke-linecap="round">
+                    <line x1="66" y1="68" x2="83" y2="56" />
+                    <line x1="77" y1="60" x2="82" y2="51" />
+                  </g>
+                  <!-- Mini Lantern -->
+                  <line x1="82" y1="57" x2="82" y2="63" stroke="#d8ad64" stroke-width="1.1" />
+                  <rect x="78" y="63" width="8" height="10" rx="2.5" fill="#162844" stroke="#e5b360" stroke-width="1.1" />
+                  <circle class="snowman-lantern-glow" cx="82" cy="68" r="2.7" fill="#ffe7a8" />
+                </g>
+
+                <!-- Snowman Lower Body -->
+                <circle cx="48" cy="79" r="22" fill="url(#snowBodyGrad)" stroke="rgba(255, 255, 255, 0.55)" stroke-width="0.9" />
+                <!-- Golden Coat Buttons -->
+                <circle cx="48" cy="74" r="1.9" fill="#c98e3c" />
+                <circle cx="48" cy="83" r="1.9" fill="#c98e3c" />
+
+                <!-- Snowman Head -->
+                <circle cx="48" cy="46" r="15.5" fill="url(#snowBodyGrad)" stroke="rgba(255, 255, 255, 0.62)" stroke-width="0.9" />
+
+                <!-- Idle Eyes -->
+                <g class="snowman-eyes-idle" fill="#13233d">
+                  <circle cx="42.5" cy="44" r="1.75" />
+                  <circle cx="53.5" cy="44" r="1.75" />
+                </g>
+                <!-- Happy Smiling Eyes -->
+                <g class="snowman-eyes-happy" stroke="#13233d" stroke-width="1.65" stroke-linecap="round" fill="none">
+                  <path d="M40 44.8 Q42.5 41.6 45 44.8" />
+                  <path d="M51 44.8 Q53.5 41.6 56 44.8" />
+                </g>
+                <!-- Soft Rosy Cheeks -->
+                <g class="snowman-blush" fill="#eb9d86" opacity="0.62">
+                  <ellipse cx="38.5" cy="48.5" rx="2.8" ry="1.6" />
+                  <ellipse cx="57.5" cy="48.5" rx="2.8" ry="1.6" />
+                </g>
+
+                <!-- Tiny Warm Carrot Nose -->
+                <path d="M48 46.5 L55.5 48.2 L48 50 Z" fill="#e5974e" stroke="#cf7f38" stroke-width="0.5" stroke-linejoin="round" />
+                <!-- Gentle Smile Dots -->
+                <path d="M44 53 Q48 55.6 52 53" stroke="#2c3e5e" stroke-width="1.2" stroke-linecap="round" fill="none" opacity="0.72" />
+
+                <!-- Warm Terracotta-Amber Scarf -->
+                <path d="M34.5 58 Q48 63.5 61.5 58 L60.5 63.5 Q48 68.5 35.5 63.5 Z" fill="#c96f53" stroke="#f0c38e" stroke-width="0.7" stroke-linejoin="round" />
+                <path d="M53.5 61.5 L58.5 76.5 L52 77.5 L49.5 63 Z" fill="#b85f45" stroke="#f0c38e" stroke-width="0.65" stroke-linejoin="round" />
+                <line x1="52.5" y1="73.5" x2="57.2" y2="73" stroke="#f6d799" stroke-width="1.1" stroke-linecap="round" />
+
+                <!-- Midnight Winter Top Hat with Gold Ribbon -->
+                <g transform="rotate(-7 48 31)">
+                  <ellipse cx="48" cy="32.5" rx="16.5" ry="3.2" fill="#102240" stroke="rgba(226, 238, 255, 0.34)" stroke-width="0.8" />
+                  <path d="M37 32 L39 17.5 Q48 15.5 57 17.5 L59 32 Z" fill="#13284a" stroke="rgba(226, 238, 255, 0.32)" stroke-width="0.8" stroke-linejoin="round" />
+                  <path d="M37.5 28.2 Q48 30.2 58.5 28.2 L58.8 31.2 Q48 33 37.2 31.2 Z" fill="#e5b360" />
+                  <!-- Tiny Snow Dusting on Hat -->
+                  <path d="M41 18 Q48 16.4 55 18" stroke="#f4f8ff" stroke-width="1.8" stroke-linecap="round" opacity="0.86" />
+                </g>
+              </svg>
+            </button>
+          </div>
+          <p class="tree-hint" id="tree-hint" role="status" aria-live="polite">轻点圣诞树或小雪人，点亮冬夜灯火</p>
         </div>
 
         <p class="eyebrow">CHRISTMAS EVE · 3D INDIE STORY</p>
@@ -1519,28 +1746,28 @@
         <!-- 安卓版 .apk 国内高速下载（蓝奏云） -->
         <a
           class="btn btn-primary"
-          href="https://wwbie.lanzoue.com/i4Ftn4kle41a"
+          href="https://wwbie.lanzoue.com/iIvjm4knmm1i"
           target="_blank"
           rel="noopener noreferrer"
           data-download-label="安卓版 (.apk)"
-          data-extract-code="3aq5"
+          data-extract-code="4bhb"
         >
           <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="6.5" y="2.5" width="11" height="19" rx="2.4" />
             <line x1="10.5" y1="18" x2="13.5" y2="18" />
           </svg>
           <span>下载安卓版 (.apk)</span>
-          <span class="btn-code">码 3aq5</span>
+          <span class="btn-code">码 4bhb</span>
         </a>
 
         <!-- 电脑版 .exe 压缩包国内高速下载（蓝奏云） -->
         <a
           class="btn btn-secondary"
-          href="https://wwbie.lanzoue.com/igUVi4kle2li"
+          href="https://wwbie.lanzoue.com/iHuYZ4knmkvg"
           target="_blank"
           rel="noopener noreferrer"
           data-download-label="电脑版 (.exe 压缩包)"
-          data-extract-code="ds2m"
+          data-extract-code="1ym3"
         >
           <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="3" y="4" width="18" height="12.5" rx="2" />
@@ -1548,7 +1775,7 @@
             <path d="M12 16.5V20" />
           </svg>
           <span>下载电脑版 (.exe 压缩包)</span>
-          <span class="btn-code">码 ds2m</span>
+          <span class="btn-code">码 1ym3</span>
         </a>
 
         <!-- 备用线路：GitHub Releases 永久直链 -->
@@ -1788,6 +2015,54 @@
           },
           playSoftTap: function () {
             playBell(880.0, { delay: 0, duration: 0.28, volume: 0.058, wave: "sine", attack: 0.005 });
+          },
+          playSnowman: function (tapCount) {
+            var ac = ensureContext();
+            if (!ac || !masterGain) return;
+
+            if (tapCount === 1) {
+              // Playful cute pitch-gliding hello "boop-boop!"
+              var t0 = ac.currentTime + 0.015;
+              var osc = ac.createOscillator();
+              var env = ac.createGain();
+              osc.type = "triangle";
+              osc.frequency.setValueAtTime(493.88, t0);
+              osc.frequency.exponentialRampToValueAtTime(783.99, t0 + 0.11);
+              env.gain.setValueAtTime(0.0001, t0);
+              env.gain.linearRampToValueAtTime(0.095, t0 + 0.014);
+              env.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.34);
+              osc.connect(env);
+              env.connect(masterGain);
+              osc.start(t0);
+              osc.stop(t0 + 0.38);
+              osc.onended = function () {
+                try { osc.disconnect(); env.disconnect(); } catch (e) {}
+              };
+              playBell(1046.5, { delay: 0.1, duration: 0.56, volume: 0.072, wave: "sine", overtoneRatio: 2.0, overtoneVol: 0.014 });
+            } else if (tapCount === 2) {
+              // Warm mini-lantern ignition triad (G5 -> B5 -> D6)
+              playBell(783.99, { delay: 0, duration: 0.65, volume: 0.082, wave: "triangle" });
+              playBell(987.77, { delay: 0.07, duration: 0.72, volume: 0.08, wave: "sine", overtoneRatio: 2.0, overtoneVol: 0.014 });
+              playBell(1174.66, { delay: 0.14, duration: 0.88, volume: 0.078, wave: "sine", overtoneRatio: 2.756, overtoneVol: 0.015 });
+            } else {
+              // Playful rotating kalimba/toy-bell snow hop motifs
+              var motifs = [
+                [659.25, 783.99, 1046.5],
+                [783.99, 659.25, 880.0],
+                [523.25, 659.25, 783.99, 1046.5]
+              ];
+              var seq = motifs[(tapCount - 3) % motifs.length];
+              for (var i = 0; i < seq.length; i++) {
+                playBell(seq[i], {
+                  delay: i * 0.062,
+                  duration: 0.52 + i * 0.08,
+                  volume: 0.078 - i * 0.006,
+                  wave: i === 0 ? "triangle" : "sine",
+                  overtoneRatio: 2.0,
+                  overtoneVol: 0.012
+                });
+              }
+            }
           }
         };
       })();
@@ -2471,6 +2746,55 @@
             var wishText = pool[Math.floor(treeWishIndex / 2) % pool.length];
             treeWishIndex += 1;
             setTreeHint(wishText, true);
+          }
+        });
+      }
+
+      /* ----------------------------------------------------------
+       * 7. Interactive Little Winter Snowman (Wave + Lantern + Sound)
+       * ---------------------------------------------------------- */
+      var snowmanBtn = document.getElementById("xmas-snowman");
+      var snowmanSvg = document.getElementById("xmas-snowman-svg");
+      var snowmanTaps = 0;
+
+      var snowmanExtraWishes = [
+        "小雪人：别着凉呀，记得戴好围巾",
+        "小雪人陪你一起守在木屋门外",
+        "嘘，树下的礼盒还没拆呢",
+        "点亮小灯笼，照亮回家的路"
+      ];
+
+      if (snowmanBtn) {
+        snowmanBtn.addEventListener("click", function () {
+          snowmanTaps += 1;
+
+          var rect = snowmanBtn.getBoundingClientRect();
+          var cx = rect.left + rect.width * 0.5;
+          var cy = rect.top + rect.height * 0.48;
+
+          if (snowmanSvg) {
+            snowmanSvg.classList.remove("is-hopping");
+            void snowmanSvg.offsetWidth;
+            snowmanSvg.classList.add("is-hopping");
+          }
+
+          snowmanBtn.setAttribute("data-mood", "happy");
+          SoundFX.playSnowman(snowmanTaps);
+
+          if (snowmanTaps === 1) {
+            emitStardust(cx, cy, 8, 0.9);
+            emitSnowShake(cx, cy, 6);
+            setTreeHint("小雪人朝你挥了挥手 · 平安夜快乐", true);
+          } else if (snowmanTaps === 2) {
+            snowmanBtn.setAttribute("data-lantern", "on");
+            emitStardust(rect.left + rect.width * 0.78, rect.top + rect.height * 0.58, 12, 1.05);
+            emitSnowShake(cx, cy, 6);
+            setTreeHint("小雪人举起了暖光小灯笼", true);
+          } else {
+            emitStardust(cx, cy, 9, 0.95);
+            emitSnowShake(cx, cy, 8);
+            var msg = snowmanExtraWishes[(snowmanTaps - 3) % snowmanExtraWishes.length];
+            setTreeHint(msg, true);
           }
         });
       }
